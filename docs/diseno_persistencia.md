@@ -47,3 +47,4 @@ El formato del id se valida al cargar: una muestra con un id inválido no es ín
 ## Mejoras futuras
 - Proteger el archivo de datos con permisos de acceso y detectar si fue modificado fuera del programa.
 - Reemplazar el archivo por una base de datos, en la etapa de SQL.
+- Rechazar valores booleanos (true/false) en el límite y el resultado: en Python, True y False también son enteros, por lo que hoy pasan la validación.
