@@ -1,11 +1,15 @@
 from datetime import date
 from lab_rules import(
     generar_id, validar_muestra, normalizar_codigo, unidad_desde_opcion,
-    codigo_ya_agregado, buscar_muestra, muestras_fuera_norma, agrupar_por_estado, agregar_muestra
+    codigo_ya_agregado, buscar_muestra, muestras_fuera_norma, agrupar_por_estado, 
+    agregar_muestra, siguiente_numero_de_id
 )
+
 from constants import(CATALOGO_CLIENTES, CATALOGO_ANALISIS,)
 from formatters import listar_muestras
 from sample_data import(muestras_de_ejemplo, crear_muestra_ejemplo)
+from models import numero_de_id
+
 
 analisis_ok = [
     {"codigo": "A012", "nombre": "Conteo Enterobacterias", "norma": "ISO 21528-2", "unidad": "UFC/g", "limite": 100},
@@ -193,3 +197,31 @@ assert ids(agrupar_por_estado(solo_liberadas)["liberada"]) == ["M-0201", "M-0202
 # Lista vacía
 assert agrupar_por_estado([]) == {}
 print("agrupar_por_estado: todas las pruebas pasaron")
+
+# ---------- numero_de_id ----------
+assert numero_de_id("M-0008") == 8
+assert numero_de_id("M-0123") == 123
+assert numero_de_id("M-8") is None
+assert numero_de_id("X-0008") is None
+assert numero_de_id("M-00a8") is None
+assert numero_de_id("") is None
+assert numero_de_id(None) is None
+assert numero_de_id(8) is None
+print("numero_de_id: todas las pruebas pasaron")
+
+# ---------- siguiente_numero_de_id ----------
+ejemplos = muestras_de_ejemplo()
+assert siguiente_numero_de_id([],[]) == 1
+assert siguiente_numero_de_id(ejemplos, []) == 5
+assert siguiente_numero_de_id(ejemplos, [{"id_muestra": "M-0010"}]) == 11
+assert siguiente_numero_de_id([], [{"id_muestra": "M-0003"}]) == 4
+cuarentena_rara = [{"estado": "perdida"}, {"id_muestra": "X-12"}, "texto suelto"]
+assert siguiente_numero_de_id(ejemplos, cuarentena_rara) == 5
+print("siguiente_numero_de_id: todas las pruebas pasaron")
+
+# ---------- agregar_muestra con cuarentena ----------
+muestras = muestras_de_ejemplo()
+id_nuevo, errores = agregar_muestra(muestras, datos_ok, [{"id_muestra": "M-0005"}])
+assert errores == []
+assert id_nuevo == "M-0006", f"Se obtuvo {id_nuevo}"
+print("agregar_muestra con cuarentena: todas las pruebas pasaron")
