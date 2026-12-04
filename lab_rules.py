@@ -106,9 +106,9 @@ def muestras_fuera_norma(lista_muestras):
     return [muestra for muestra in lista_muestras 
             if any(analisis.fuera_especificacion for analisis in muestra.analisis)]
 
-def agrupar_por_estado(lista_muestras):
+def agrupar_por_estado(lista):
     por_estado = {}
-    for muestra in lista_muestras:
+    for muestra in lista:
         por_estado.setdefault(muestra.estado, []).append(muestra)
     ordenado = {estado: por_estado[estado] for estado in ESTADOS_EN_ORDEN if estado in por_estado}
     return ordenado
