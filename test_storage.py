@@ -56,6 +56,17 @@ assert len(cargadas) == 1
 assert cuarentena == [danada]
 print("Storage (la cuarentena sobrevive al guardado): pruebas pasaron")
 
+# ---------- Registro con id inválido: va a cuarentena ----------
+valida = muestras_de_ejemplo()[0].a_diccionario()
+id_malo = muestras_de_ejemplo()[1].a_diccionario()
+id_malo["id_muestra"] = "X-12"
+escribir_archivo([valida, id_malo])
+
+cargadas, cuarentena = cargar_muestras(RUTA_PRUEBA)
+assert len(cargadas) == 1
+assert cuarentena == [id_malo]
+print("Storage (id inválido en cuarentena): pruebas pasaron")
+
 # ---------- Archivo dañado: no se puede leer ----------
 with open(RUTA_PRUEBA, "w", encoding="utf-8") as archivo:
     archivo.write('[{"id_muestra": "M-0001", ')      # JSON cortado a la mitad
