@@ -1,6 +1,8 @@
 import json
 from exceptions import ErrorIntegridad
 from models import Muestra
+
+
 def guardar_muestras(lista_muestras, ruta, lista_cuarentena=()):
     """Guarda las muestras y los registros en cuarentena en un archivo JSON.
 

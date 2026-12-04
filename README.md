@@ -121,9 +121,6 @@ Ejecutar las pruebas:
     py test_registro.py
     py test_storage.py
 
-Ejecutar las pruebas:
-
-    py test_registro.py
 
 ## Documentación
 

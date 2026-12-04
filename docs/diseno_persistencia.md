@@ -22,6 +22,7 @@ El archivo es una puerta de entrada que no pasa por las reglas de las clases, po
 - Que estén todas las claves necesarias.
 - Que el estado sea uno de los estados existentes.
 - Que cada resultado sea None o un número no negativo.
+- Que el id de la muestra tenga el formato M-0000.
 
 No se revisan las reglas de negocio que podrían cambiar en el tiempo.
 
@@ -35,6 +36,13 @@ Si un registro no pasa la validación, se consideraron tres opciones:
    - Los registros con problemas no se descartan: se conservan intactos, aparte.
    - Al guardar, se escriben tanto las muestras válidas como los registros en cuarentena, sin modificarlos, para que nunca se pierdan.
    - Mientras haya registros en cuarentena, el programa muestra una alerta cada vez que se abre, para que el problema no quede olvidado hasta que alguien lo revise y lo corrija.
+
+## Ids de las muestras nuevas
+El id de una muestra nueva se calcula a partir del número más alto ya usado, más uno, y no a partir de la cantidad de muestras. Contar las muestras solo funciona si ninguna desaparece de la lista; basta con que una quede en cuarentena para que el siguiente id se repita.
+
+Por eso, el cálculo considera tanto las muestras cargadas como los registros en cuarentena que tengan un id legible: los ids de la cuarentena quedan reservados, y una muestra nueva nunca puede repetirlos. Los registros en cuarentena sin id, o con un id inválido, no se consideran.
+
+El formato del id se valida al cargar: una muestra con un id inválido no es íntegra, porque el id es lo que la identifica y lo que usa la búsqueda, así que va a la cuarentena.
 
 ## Mejoras futuras
 - Proteger el archivo de datos con permisos de acceso y detectar si fue modificado fuera del programa.

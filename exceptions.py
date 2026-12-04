@@ -14,4 +14,4 @@ class ErrorDuplicado(ErrorLaboratorio):
     """Un dato no puede estar duplicado para esta operación"""
 
 class ErrorIntegridad(ErrorLaboratorio):
-    """Un dato que se estan cargando de un archivo no pasa las validaciones"""
+    """Un dato que se está cargando de un archivo no pasa las validaciones"""

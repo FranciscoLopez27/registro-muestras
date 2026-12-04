@@ -16,12 +16,12 @@ considerando también las funciones que llama.
 
 | Archivo | Responsabilidad | Contenido |
 |---|---|---|
-| `constants.py` | Datos fijos del laboratorio | CATALOGO_CLIENTES, CATALOGO_ANALISIS, ESTADOS_POSIBLES, ESTADOS_CANCELABLES, ESTADOS_EN_ORDEN |
-| `exceptions.py` | Tipos de error propios del laboratorio | ErrorLaboratorio, ErrorEstado, ErrorValor, ErrorNoEncontrado, ErrorDuplicado |
+| `constants.py` | Datos fijos del laboratorio | CATALOGO_CLIENTES, CATALOGO_ANALISIS, ESTADOS_POSIBLES, ESTADOS_CANCELABLES, ESTADOS_EN_ORDEN, RUTA_DATOS, OPCIONES_QUE_MODIFICAN |
+| `exceptions.py` | Tipos de error propios del laboratorio | ErrorLaboratorio, ErrorEstado, ErrorValor, ErrorNoEncontrado, ErrorDuplicado, ErrrorIntegridad |
 | `models.py` | Representar los datos del laboratorio y proteger sus reglas | Clases `Analisis` (resultado protegido, propiedad `fuera_especificacion`, `a_diccionario`, `desde_diccionario`) y `Muestra` (estado y análisis protegidos; métodos `agregar_analisis`, `avanzar_estado`, `cancelar`, `registrar_resultado`, `tiene_resultados_pendientes`, `a_diccionario`, `desde_diccionario`), numero_de_id (funcion del módulo) |
 | `lab_rules.py` | Reglas del laboratorio que trabajan con la colección de muestras o con los catálogos, sin `input` ni `print` | generar_id, validar_muestra, agregar_muestra, normalizar_codigo, unidad_desde_opcion, codigo_ya_agregado, buscar_muestra, muestras_fuera_norma, agrupar_por_estado, siguiente_numero_de_id |
 | `inputs.py` | Pedir datos al usuario | pedir_entero, pedir_muestra_existente, elegir_codigo, elegir_unidad, pedir_analisis_catalogo, pedir_analisis, pedir_datos_muestra |
-| `formatters.py` | Mostrar información en pantalla | TEXTOS_EN_BASE_A_RESULTADOS, listar_muestras, mostrar_errores, mostrar_menu, pausar |
+| `formatters.py` | Mostrar información en pantalla | TEXTOS_EN_BASE_A_RESULTADOS, listar_muestras, mostrar_errores, mostrar_menu, pausar, mostrar_alerta_cuarentena |
 | `controllers.py` | Coordinar cada opción del menú | opcion_agregar_muestra, opcion_listar_muestras, opcion_buscar_muestra, opcion_cambiar_estado, opcion_registrar_resultado, opcion_listar_fuera_de_norma |
 | `sample_data.py` | Muestras de ejemplo para pruebas | muestras_de_ejemplo, muestras_de_ejemplo_ampliadas |
 | `storage.py` | Guardar y cargar los datos en archivo | guardar_muestras, cargar_muestras |
