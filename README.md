@@ -36,6 +36,7 @@ Personal del equipo de microbiología encargado de registrar las muestras que so
 - Cálculo automático de fuera de especificación. (Implementado)
 - Despliegue de análisis y resultados de muestra. (Implementado)
 - Listado de muestras fuera de norma. (Implementado)
+- Persistencia de los datos (Implementado)
 - Registro de día de inicio de análisis. (Pendiente)
 - Registro del analista encargado del análisis. (Pendiente)
 - Definición de fecha límite para reporte. (Pendiente)
@@ -94,6 +95,9 @@ Personal del equipo de microbiología encargado de registrar las muestras que so
 | `test_registro.py` | Pruebas automáticas de las reglas del laboratorio. |
 | `test_models.py` | Pruebas automáticas de las clases `Analisis` y `Muestra`. |
 | `exceptions.py` | Tipos de error propios del laboratorio, que lanzan las clases cuando se intenta romper una regla. |
+| `storage.py` | Guarda y carga las muestras en un archivo JSON, con validación de integridad y cuarentena para los registros dañados. |
+| `crear_datos_ejemplo.py` | Carga las muestras de ejemplo en el archivo de datos, para pruebas. |
+| `test_storage.py` | Pruebas automáticas del guardado y la carga. |
 
 Las reglas del laboratorio no dependen de la interacción ni de la presentación,
 por lo que podrían reutilizarse con otra interfaz, por ejemplo una web.
@@ -105,6 +109,17 @@ El detalle de esta organización está en
 Ejecutar el programa:
 
     py main.py
+
+Los datos se guardan en `muestras.json` y se cargan al abrir el programa.
+Para cargar las muestras de ejemplo (reemplaza los datos actuales, previa confirmación):
+
+    py crear_datos_ejemplo.py
+
+Ejecutar las pruebas:
+
+    py test_models.py
+    py test_registro.py
+    py test_storage.py
 
 Ejecutar las pruebas:
 

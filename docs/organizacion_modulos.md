@@ -18,12 +18,14 @@ considerando también las funciones que llama.
 |---|---|---|
 | `constants.py` | Datos fijos del laboratorio | CATALOGO_CLIENTES, CATALOGO_ANALISIS, ESTADOS_POSIBLES, ESTADOS_CANCELABLES, ESTADOS_EN_ORDEN |
 | `exceptions.py` | Tipos de error propios del laboratorio | ErrorLaboratorio, ErrorEstado, ErrorValor, ErrorNoEncontrado, ErrorDuplicado |
-| `models.py` | Representar los datos del laboratorio y proteger sus reglas | Clases `Analisis` (resultado protegido, propiedad `fuera_especificacion`) y `Muestra` (estado y análisis protegidos; métodos `agregar_analisis`, `avanzar_estado`, `cancelar`, `registrar_resultado`, `tiene_resultados_pendientes`) |
-| `lab_rules.py` | Reglas del laboratorio que trabajan con la colección de muestras o con los catálogos, sin `input` ni `print` | generar_id, validar_muestra, agregar_muestra, normalizar_codigo, unidad_desde_opcion, codigo_ya_agregado, buscar_muestra, muestras_fuera_norma, agrupar_por_estado |
+| `models.py` | Representar los datos del laboratorio y proteger sus reglas | Clases `Analisis` (resultado protegido, propiedad `fuera_especificacion`, `a_diccionario`, `desde_diccionario`) y `Muestra` (estado y análisis protegidos; métodos `agregar_analisis`, `avanzar_estado`, `cancelar`, `registrar_resultado`, `tiene_resultados_pendientes`, `a_diccionario`, `desde_diccionario`), numero_de_id (funcion del módulo) |
+| `lab_rules.py` | Reglas del laboratorio que trabajan con la colección de muestras o con los catálogos, sin `input` ni `print` | generar_id, validar_muestra, agregar_muestra, normalizar_codigo, unidad_desde_opcion, codigo_ya_agregado, buscar_muestra, muestras_fuera_norma, agrupar_por_estado, siguiente_numero_de_id |
 | `inputs.py` | Pedir datos al usuario | pedir_entero, pedir_muestra_existente, elegir_codigo, elegir_unidad, pedir_analisis_catalogo, pedir_analisis, pedir_datos_muestra |
 | `formatters.py` | Mostrar información en pantalla | TEXTOS_EN_BASE_A_RESULTADOS, listar_muestras, mostrar_errores, mostrar_menu, pausar |
 | `controllers.py` | Coordinar cada opción del menú | opcion_agregar_muestra, opcion_listar_muestras, opcion_buscar_muestra, opcion_cambiar_estado, opcion_registrar_resultado, opcion_listar_fuera_de_norma |
 | `sample_data.py` | Muestras de ejemplo para pruebas | muestras_de_ejemplo, muestras_de_ejemplo_ampliadas |
+| `storage.py` | Guardar y cargar los datos en archivo | guardar_muestras, cargar_muestras |
+| `crear_datos_ejemplo.py` | Herramienta de desarrollo: guarda las muestras de ejemplo en el archivo de datos, preguntando antes de reemplazarlo | (script) |
 | `main.py` | Punto de entrada del programa | main |
 
 ## Criterio: qué va dentro de una clase y qué queda fuera
@@ -48,15 +50,17 @@ Como la mayoría de las funciones de `lab_rules.py` reciben la lista de muestras
 ## Regla de dependencias
 Cada módulo solo puede importar de los módulos que están más abajo en esta lista:
 
-1. `main` importa de `controllers`, `formatters` y `sample_data`.
-2. `controllers` importa de `inputs`, `formatters`, `lab_rules` y `exceptions`.
-3. `inputs` importa de `formatters`, `lab_rules` y `constants`.
-4. `formatters` importa de `constants`.
-5. `sample_data` importa de `models`, `constants` y `exceptions`.
-6. `lab_rules` importa de `models` y `constants`.
-7. `models` importa de `constants` y `exceptions`.
-8. `constants` no importa de ningún módulo del proyecto.
-9. `exceptions` no importa de ningún módulo del proyecto.
+1. `main` importa de `controllers`, `formatters`, `storage`, `constants` y `exceptions`.
+2. `crear_datos_ejemplo` importa de `sample_data`, `storage`, `inputs` y `constants`.
+3. `controllers` importa de `inputs`, `formatters`, `lab_rules` y `exceptions`.
+4. `inputs` importa de `formatters`, `lab_rules` y `constants`.
+5. `formatters` importa de `constants`.
+6. `sample_data` importa de `models`, `constants` y `exceptions`.
+7. `storage` importa de `models` y `exceptions`.
+8. `lab_rules` importa de `models` y `constants`.
+9. `models` importa de `constants` y `exceptions`.
+10. `constants` no importa de ningún módulo del proyecto.
+11. `exceptions` no importa de ningún módulo del proyecto.
 
 
 Las reglas del laboratorio nunca dependen de la interacción ni de la presentación.
