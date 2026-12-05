@@ -1,6 +1,6 @@
 from formatters import (pausar)
 from lab_rules import(
-    normalizar_codigo, unidad_desde_opcion, codigo_ya_agregado, buscar_muestra
+    normalizar_codigo, unidad_desde_opcion, codigo_ya_agregado
 )
 from constants import (CATALOGO_CLIENTES, CATALOGO_ANALISIS,)
 
@@ -24,9 +24,9 @@ def pedir_si_no(mensaje):
         else:
             print("\nOpcion ingresada invalida, opciones posibles: S | N")
 
-def pedir_muestra_existente(lista_muestras, mensaje):
+def pedir_muestra_existente(registro_muestras, mensaje):
     id_muestra=input(mensaje)
-    resultado_encontrado = buscar_muestra(lista_muestras, id_muestra)
+    resultado_encontrado = registro_muestras.buscar(id_muestra)
     if resultado_encontrado is None:
         print("La muestra digitada no se encuentra registrada...")
         pausar()
