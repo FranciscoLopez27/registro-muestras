@@ -1,4 +1,5 @@
 import json
+import os
 from exceptions import ErrorIntegridad
 from models import Muestra
 
@@ -24,6 +25,8 @@ def cargar_muestras(ruta):
     Lanza ErrorIntegridad si el archivo está dañado y no se puede leer.
     """
     try:
+        if os.path.getsize(ruta) == 0:
+            raise ErrorIntegridad(f"El archivo {ruta} está vacío por lo que no se puede leer. Revíselo antes de continuar.")
         with open(ruta, "r", encoding="utf-8") as archivo:
             registros = json.load(archivo)
     except FileNotFoundError:
