@@ -1,2 +1,3 @@
 __pycache__/
 muestras.json
+.pytest_cache/
