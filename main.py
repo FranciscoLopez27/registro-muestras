@@ -3,7 +3,6 @@ from controllers import(
     opcion_agregar_muestra, opcion_listar_muestras, opcion_buscar_muestra,
     opcion_cambiar_estado, opcion_registrar_resultado, opcion_listar_fuera_de_norma
 )
-
 from exceptions import ErrorIntegridad
 from constants import RUTA_DATOS, OPCIONES_QUE_MODIFICAN
 from registro_muestras import RegistroMuestras

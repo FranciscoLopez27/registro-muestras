@@ -2,10 +2,9 @@ import json
 import os
 from registro_muestras import RegistroMuestras
 from storage import guardar_muestras
-from sample_data import muestras_de_ejemplo
+from sample_data import muestras_de_ejemplo, crear_muestra_ejemplo
 from exceptions import ErrorIntegridad
 from datetime import date
-from sample_data import crear_muestra_ejemplo
 
 RUTA_PRUEBA = "prueba_registro.json"
 
@@ -114,9 +113,6 @@ assert r.buscar("m-0002").id_muestra == "M-0002"
 assert r.buscar(" M - 00 02").id_muestra == "M-0002"
 assert r.buscar("M-0009") is None
 print("RegistroMuestras (buscar): pruebas pasaron")
-
-def ids(muestras):
-    return [muestra.id_muestra for muestra in muestras]
 
 #------ fuera_norma ------
 assert ids(r.fuera_norma()) == ["M-0002"]

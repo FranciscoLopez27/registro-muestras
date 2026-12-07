@@ -25,6 +25,7 @@ El archivo es una puerta de entrada que no pasa por las reglas de las clases, po
 - Que el id de la muestra tenga el formato M-0000.
 
 No se revisan las reglas de negocio que podrían cambiar en el tiempo.
+
 Un archivo vacío (0 bytes) se trata como dañado y detiene el programa. Empezar sin datos nunca produce un archivo vacío: la primera vez el archivo no existe, y cada guardado escribe al menos una lista. Por eso, un archivo vacío indica un guardado interrumpido y una posible pérdida de datos, que alguien debe revisar antes de seguir trabajando.
 
 ## Registros con problemas: cuarentena
