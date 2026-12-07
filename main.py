@@ -3,13 +3,14 @@ from controllers import(
     opcion_agregar_muestra, opcion_listar_muestras, opcion_buscar_muestra,
     opcion_cambiar_estado, opcion_registrar_resultado, opcion_listar_fuera_de_norma
 )
-from storage import guardar_muestras, cargar_muestras
 from exceptions import ErrorIntegridad
 from constants import RUTA_DATOS, OPCIONES_QUE_MODIFICAN
+from registro_muestras import RegistroMuestras
+
 
 def main():
     try:
-        lista_muestras, cuarentena = cargar_muestras(RUTA_DATOS)
+        registro = RegistroMuestras.desde_archivo(RUTA_DATOS)
         
     except ErrorIntegridad as error:
         print("Las muestras no pudieron ser cargadas:")
@@ -26,13 +27,13 @@ def main():
         }
     
     while True:
-        mostrar_alerta_cuarentena(cuarentena)
+        mostrar_alerta_cuarentena(registro.cuarentena)
         mostrar_menu()
         opcion = input("Elige una opción: ").strip()
         if opcion in comandos:
-            comandos[opcion](lista_muestras, cuarentena)
+            comandos[opcion](registro)
             if opcion in OPCIONES_QUE_MODIFICAN:
-                guardar_muestras(lista_muestras, RUTA_DATOS, cuarentena)
+                registro.guardar()
                 
         elif opcion == "7":
             print("\nAdios...")

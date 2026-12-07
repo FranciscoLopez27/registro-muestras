@@ -89,15 +89,17 @@ Personal del equipo de microbiología encargado de registrar las muestras que so
 | `controllers.py` | Coordina cada opción del menú: agregar, listar, buscar, cambiar estado, registrar resultados y listar fuera de norma. |
 | `inputs.py` | Pide datos al usuario: selección desde catálogos, unidades, números y búsqueda de muestras. |
 | `formatters.py` | Muestra la información en pantalla: listados, errores, menú y pausas. |
-| `lab_rules.py` | Reglas del laboratorio: validación, registro de muestras y resultados, cambios de estado y cálculo de fuera de especificación. No interactúa con el usuario. |
+| `lab_rules.py` | Reglas que trabajan con datos simples: validación de los datos de una muestra nueva con los catálogos, generación de ids, interpretación de lo que escribe el usuario (códigos y unidades) y agrupación de muestras por estado. No interactúa con el usuario. |
 | `constants.py` | Datos fijos: catálogos de clientes y análisis, y estados de las muestras. |
 | `sample_data.py` | Muestras de ejemplo para pruebas. |
 | `test_registro.py` | Pruebas automáticas de las reglas del laboratorio. |
 | `test_models.py` | Pruebas automáticas de las clases `Analisis` y `Muestra`. |
 | `exceptions.py` | Tipos de error propios del laboratorio, que lanzan las clases cuando se intenta romper una regla. |
 | `storage.py` | Guarda y carga las muestras en un archivo JSON, con validación de integridad y cuarentena para los registros dañados. |
+| `registro_muestras.py` | Clase `RegistroMuestras`: administra el registro completo de muestras (y la cuarentena) y su archivo: cargar, agregar, buscar, listar fuera de norma y guardar. |
 | `crear_datos_ejemplo.py` | Carga las muestras de ejemplo en el archivo de datos, para pruebas. |
 | `test_storage.py` | Pruebas automáticas del guardado y la carga. |
+| `test_registro_muestras.py` | Pruebas automáticas de `RegistroMuestras`: creación desde archivo, ids, agregar, buscar, fuera de norma e ida y vuelta con el archivo. |
 
 Las reglas del laboratorio no dependen de la interacción ni de la presentación,
 por lo que podrían reutilizarse con otra interfaz, por ejemplo una web.
@@ -120,6 +122,7 @@ Ejecutar las pruebas:
     py test_models.py
     py test_registro.py
     py test_storage.py
+    py test_registro_muestras.py
 
 
 ## Documentación

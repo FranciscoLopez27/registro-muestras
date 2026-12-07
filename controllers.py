@@ -1,18 +1,14 @@
-from lab_rules import(
-    agregar_muestra, muestras_fuera_norma, agrupar_por_estado
-)
-from formatters import (
-    listar_muestras, mostrar_errores, pausar
-)
+from lab_rules import(agrupar_por_estado)
+from formatters import (listar_muestras, mostrar_errores, pausar)
 from inputs import(
     pedir_datos_muestra, pedir_muestra_existente, 
     elegir_codigo, pedir_entero, pedir_si_no
 )
-
 from exceptions import(ErrorNoEncontrado, ErrorEstado, ErrorValor)
 
-def opcion_agregar_muestra(lista_muestras, cuarentena):
-    id_nuevo, errores = agregar_muestra(lista_muestras, pedir_datos_muestra(), cuarentena)
+
+def opcion_agregar_muestra(registro):
+    id_nuevo, errores = registro.agregar_muestra(pedir_datos_muestra())
     if errores:
         mostrar_errores("La muestra no ha podido ser creada", errores)
         
@@ -21,19 +17,19 @@ def opcion_agregar_muestra(lista_muestras, cuarentena):
         print(f"\nID de la muestra: {id_nuevo}")
     pausar()
 
-def opcion_listar_muestras(lista_muestras, cuarentena):
-    listar_muestras(lista_muestras)
+def opcion_listar_muestras(registro):
+    listar_muestras(registro.muestras)
     pausar()
 
-def opcion_buscar_muestra(lista_muestras, cuarentena):
-    muestra_encontrada = pedir_muestra_existente(lista_muestras, "Digite el ID  de la muestra a buscar: \n")
+def opcion_buscar_muestra(registro):
+    muestra_encontrada = pedir_muestra_existente(registro, "Digite el ID  de la muestra a buscar: \n")
     if muestra_encontrada is None:
         return
     listar_muestras([muestra_encontrada])
     pausar()
 
-def opcion_cambiar_estado(lista_muestras, cuarentena):
-    muestra_encontrada = pedir_muestra_existente(lista_muestras, "Digite el ID de la muestra que se quiere modificar el estado: \n")
+def opcion_cambiar_estado(registro):
+    muestra_encontrada = pedir_muestra_existente(registro, "Digite el ID de la muestra que se quiere modificar el estado: \n")
     if muestra_encontrada is None:
         return
     print(f"El estado actual de la muestra es: {muestra_encontrada.estado}")
@@ -69,8 +65,8 @@ def opcion_cambiar_estado(lista_muestras, cuarentena):
         print("Opcion ingresada no valida, volviendo al menu")
     pausar()
 
-def opcion_registrar_resultado(lista_muestras, cuarentena):
-    muestra_encontrada = pedir_muestra_existente(lista_muestras, "Digite el ID de la muestra que quiere ingresar resultado: \n")
+def opcion_registrar_resultado(registro):
+    muestra_encontrada = pedir_muestra_existente(registro, "Digite el ID de la muestra que quiere ingresar resultado: \n")
     if muestra_encontrada is None:
         return
     if muestra_encontrada.estado != "confirmada":
@@ -105,8 +101,8 @@ def opcion_registrar_resultado(lista_muestras, cuarentena):
             print(f"El resultado quedo dentro de especificación")
     pausar()
         
-def opcion_listar_fuera_de_norma(lista_muestras, cuarentena):
-    muestras_fuera_especificacion = muestras_fuera_norma(lista_muestras)
+def opcion_listar_fuera_de_norma(registro):
+    muestras_fuera_especificacion = registro.fuera_norma()
     if len(muestras_fuera_especificacion) == 0:
         print("No se tiene ninguna muestra fuera de especificación en la base de datos")
         pausar()

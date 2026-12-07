@@ -1,4 +1,5 @@
 import json
+import os
 from exceptions import ErrorIntegridad
 from models import Muestra
 
@@ -21,9 +22,12 @@ def cargar_muestras(ruta):
     Devuelve una tupla (muestras, cuarentena): las muestras restauradas y
     los registros que no pasaron la validación de integridad, sin modificar.
     Si el archivo no existe, devuelve dos listas vacías.
-    Lanza ErrorIntegridad si el archivo está dañado y no se puede leer.
+    Lanza ErrorIntegridad si el archivo está dañado y no se puede leer, o si
+    está vacío (0 bytes), porque eso indica un guardado interrumpido.
     """
     try:
+        if os.path.getsize(ruta) == 0:
+            raise ErrorIntegridad(f"El archivo {ruta} está vacío por lo que no se puede leer. Revíselo antes de continuar.")
         with open(ruta, "r", encoding="utf-8") as archivo:
             registros = json.load(archivo)
     except FileNotFoundError:
