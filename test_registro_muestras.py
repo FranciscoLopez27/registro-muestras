@@ -1,10 +1,16 @@
+import pytest
 import json
 import os
+from datetime import date
 from registro_muestras import RegistroMuestras
 from storage import guardar_muestras
 from sample_data import muestras_de_ejemplo, crear_muestra_ejemplo
 from exceptions import ErrorIntegridad
-from datetime import date
+
+
+@pytest.fixture
+def ruta(tmp_path):
+    return tmp_path / "prueba_registro_muestras.json"
 
 RUTA_PRUEBA = "prueba_registro.json"
 
@@ -17,11 +23,15 @@ DATOS_VALIDOS = {
     ],
 }
 
-def registro_desde(registros):
-    """Escribe los registros en el archivo de prueba y devuelve el registro cargado."""
-    escribir_archivo(registros)
-    return RegistroMuestras.desde_archivo(RUTA_PRUEBA)
+def escribir_archivo(contenido, ruta):
+    """Escribe una lista de registros directamente en el archivo de la ruta indicada."""
+    with open(ruta, "w", encoding="utf-8") as archivo:
+        json.dump(contenido, archivo, indent=4, ensure_ascii=False)
 
+def registro_desde(registros, ruta):
+    """Escribe los registros en el archivo de la ruta indicada y devuelve el registro cargado."""
+    escribir_archivo(registros, ruta)
+    return RegistroMuestras.desde_archivo(ruta)
 
 def muestra_con(id_muestra, estado, analisis):
     """Diccionario de una muestra de prueba, llevada por el flujo real hasta el estado indicado."""
@@ -35,42 +45,39 @@ def lanza(tipo_error, funcion, *argumentos):
         return True
     return False
 
-
-def escribir_archivo(contenido):
-    """Escribe una lista de registros directamente en el archivo de prueba."""
-    with open(RUTA_PRUEBA, "w", encoding="utf-8") as archivo:
-        json.dump(contenido, archivo, indent=4, ensure_ascii=False)
-
-
-def registro_con_ejemplos():
+@pytest.fixture
+def registro_ejemplos(ruta):
     """Crea un registro cargado con las cuatro muestras de ejemplo (M-0001 a M-0004)."""
-    guardar_muestras(muestras_de_ejemplo(), RUTA_PRUEBA)
-    return RegistroMuestras.desde_archivo(RUTA_PRUEBA)
+    guardar_muestras(muestras_de_ejemplo(), ruta)
+    return RegistroMuestras.desde_archivo(ruta)
 
 def ids(muestras):
     return [muestra.id_muestra for muestra in muestras]
 
-#----- Registro nuevo -----
-r = RegistroMuestras(RUTA_PRUEBA)
-assert r.muestras == ()
-assert r.cuarentena == ()
-assert r.ruta == RUTA_PRUEBA
-assert isinstance(r.muestras, tuple)
-assert lanza(AttributeError, setattr, r, "ruta", "otro.json")
-print("RegistroMuestras (registro nuevo): pruebas pasaron")
+def test_registro_nuevo_correcto(ruta):
+    r = RegistroMuestras(ruta)
+    assert r.muestras == ()
+    assert r.cuarentena == ()
+    assert r.ruta == ruta
+    assert isinstance(r.muestras, tuple)
+    with pytest.raises(AttributeError):
+        r.ruta = "otro.json"
 
-#----- desde_archivo -----
-if os.path.exists(RUTA_PRUEBA):
-    os.remove(RUTA_PRUEBA)
-r = RegistroMuestras.desde_archivo(RUTA_PRUEBA)
-assert r.muestras == ()
-assert r.cuarentena == ()
-with open(RUTA_PRUEBA, "w", encoding="utf-8") as archivo:
-    archivo.write('[{"id_muestra"}: ')
-assert lanza(ErrorIntegridad, RegistroMuestras.desde_archivo, RUTA_PRUEBA)
-open(RUTA_PRUEBA, "w", encoding="utf-8").close()
-assert lanza(ErrorIntegridad, RegistroMuestras.desde_archivo, RUTA_PRUEBA)
-print("RegistroMuestras (desde_archivo): pruebas pasaron")
+def test_registro_archivo_inexistente(ruta):
+    r = RegistroMuestras.desde_archivo(ruta)
+    assert r.muestras == ()
+    assert r.cuarentena == ()
+
+def test_registro_archivo_danado(ruta):
+    with open(ruta, "w", encoding="utf-8") as archivo:
+        archivo.write('[{"id_muestra"}: ')
+    with pytest.raises(ErrorIntegridad):
+        RegistroMuestras.desde_archivo(ruta)
+
+def test_registro_archivo_vacio(ruta):
+    open(ruta, "w", encoding="utf-8").close()
+    with pytest.raises(ErrorIntegridad):
+        RegistroMuestras.desde_archivo(ruta)
 
 #----- siguiente_numero_de_id -----
 os.remove(RUTA_PRUEBA)
