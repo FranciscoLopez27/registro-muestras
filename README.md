@@ -117,13 +117,17 @@ Para cargar las muestras de ejemplo (reemplaza los datos actuales, previa confir
 
     py crear_datos_ejemplo.py
 
-Ejecutar las pruebas:
+Las pruebas usan [pytest](https://docs.pytest.org/). Para instalarlo:
 
-    py test_models.py
-    py test_registro.py
-    py test_storage.py
-    py test_registro_muestras.py
+    py -m pip install pytest
 
+Ejecutar todas las pruebas:
+
+    py -m pytest
+
+Ejecutar un solo archivo, mostrando el nombre de cada prueba:
+
+    py -m pytest test_models.py -v
 
 ## Documentación
 
