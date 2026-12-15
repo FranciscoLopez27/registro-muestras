@@ -1,4 +1,3 @@
-import json
 import os
 import sqlite3
 from exceptions import ErrorIntegridad
@@ -108,27 +107,54 @@ def guardar_muestras(lista_muestras, ruta):
         json.dump(lista_diccionarios_muestras + list(lista_cuarentena), archivo, indent=4, ensure_ascii=False)"""
 
 def cargar_muestras(ruta):
-    """Carga las muestras desde un archivo JSON.
+    """Carga las muestras desde la base de datos de la ruta indicada.
 
-    Devuelve una tupla (muestras, cuarentena): las muestras restauradas y
-    los registros que no pasaron la validación de integridad, sin modificar.
-    Si el archivo no existe, devuelve dos listas vacías.
-    Lanza ErrorIntegridad si el archivo está dañado y no se puede leer, o si
-    está vacío (0 bytes), porque eso indica un guardado interrumpido.
+    Lee las muestras y sus análisis con dos consultas, arma un diccionario por
+    muestra (con la misma forma que a_diccionario) y lo restaura con
+    Muestra.desde_diccionario.
+
+    Devuelve una tupla (muestras, cuarentena): las muestras restauradas y los
+    registros que no pasaron la validación de integridad, sin modificar. Los
+    análisis cuyo id_muestra no corresponde a ninguna muestra (huérfanos) también
+    van a la cuarentena. Si la base no existe, se crea vacía y se devuelven dos
+    listas vacías.
+
+    Lanza ErrorIntegridad si el archivo está vacío o no es una base de datos
+    válida (ver conectar).
     """
+    conexion = conectar(ruta)
     try:
-        if os.path.getsize(ruta) == 0:
-            raise ErrorIntegridad(f"El archivo {ruta} está vacío por lo que no se puede leer. Revíselo antes de continuar.")
-        with open(ruta, "r", encoding="utf-8") as archivo:
-            registros = json.load(archivo)
-    except FileNotFoundError:
-        return [], []
-    except json.JSONDecodeError:
-        raise ErrorIntegridad(f"El archivo {ruta} está dañado y no se puede leer. Revíselo antes de continuar.")
+        cursor = conexion.cursor()
+        cursor.execute("""
+            SELECT id_muestra, descripcion, cliente, estado, fecha_ingreso
+            FROM muestras
+            ORDER BY id_muestra
+        """)
+        por_id = {}
+        for fila in cursor.fetchall():
+            datos = dict(fila)
+            datos["analisis"] = []
+            por_id[datos["id_muestra"]] = datos
+
+        cuarentena = []
+        
+        cursor.execute("""
+            SELECT id_muestra, codigo, nombre, norma, unidad, limite, resultado
+            FROM analisis ORDER BY rowid
+        """)
+        for fila in cursor.fetchall():
+            datos_analisis = dict(fila)
+            id_muestra = datos_analisis.pop("id_muestra")
+            if id_muestra in por_id:
+                por_id[id_muestra]["analisis"].append(datos_analisis)
+            else:
+                cuarentena.append(dict(fila))
+
+    finally:
+        conexion.close()
 
     muestras = []
-    cuarentena = []
-    for registro in registros:
+    for registro in por_id.values():
         try:
             muestras.append(Muestra.desde_diccionario(registro))
         except (ErrorIntegridad, KeyError, TypeError):
