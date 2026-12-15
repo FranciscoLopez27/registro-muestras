@@ -1,15 +1,14 @@
 import pytest
-import json
 from datetime import date
 from registro_muestras import RegistroMuestras
-from storage import guardar_muestras
+from storage import guardar_muestras, conectar
 from sample_data import muestras_de_ejemplo, crear_muestra_ejemplo
 from exceptions import ErrorIntegridad
 
 
 @pytest.fixture
 def ruta(tmp_path):
-    return tmp_path / "prueba_registro_muestras.json"
+    return tmp_path / "prueba_registro_muestras.db"
 
 @pytest.fixture
 def registro_ejemplos(ruta):
@@ -24,7 +23,7 @@ def registro_con_cuarentena(ruta):
     muestra_rota = muestras_de_ejemplo()[0].a_diccionario()
     muestra_rota["id_muestra"] = "M-0010"
     muestra_rota["estado"] = "perdida"
-    escribir_archivo([m.a_diccionario() for m in muestras_de_ejemplo()] + [muestra_rota], ruta)
+    insertar_filas([m.a_diccionario() for m in muestras_de_ejemplo()] + [muestra_rota], ruta)
     return RegistroMuestras.desde_archivo(ruta)
 
 
@@ -37,14 +36,26 @@ DATOS_VALIDOS = {
     ],
 }
 
-def escribir_archivo(contenido, ruta):
-    """Escribe una lista de registros directamente en el archivo de la ruta indicada."""
-    with open(ruta, "w", encoding="utf-8") as archivo:
-        json.dump(contenido, archivo, indent=4, ensure_ascii=False)
+def insertar_filas(registro, ruta):
+    conexion = conectar(ruta)
+    try:
+        cursor = conexion.cursor()
+        for datos in registro:
+            cursor.execute("""
+                INSERT INTO muestras(id_muestra, descripcion, cliente, estado, fecha_ingreso)
+                VALUES (?, ?, ?, ?, ?)""", (datos["id_muestra"], datos["descripcion"], datos["cliente"], datos["estado"], datos["fecha_ingreso"]))
+            for analisis in datos["analisis"]:
+                cursor.execute("""
+                INSERT INTO analisis(id_muestra, codigo, nombre, norma, unidad, limite, resultado)
+                VALUES (?, ?, ?, ?, ?, ?, ?)""", (datos["id_muestra"], analisis["codigo"], analisis["nombre"], 
+                analisis["norma"], analisis["unidad"], analisis["limite"], analisis["resultado"]))
+        conexion.commit()
+    finally:
+        conexion.close()
 
 def registro_desde(registros, ruta):
     """Escribe los registros en el archivo de la ruta indicada y devuelve el registro cargado."""
-    escribir_archivo(registros, ruta)
+    insertar_filas(registros, ruta)
     return RegistroMuestras.desde_archivo(ruta)
 
 def muestra_con(id_muestra, estado, analisis):
@@ -168,7 +179,13 @@ def test_siguiente_numero_de_id_cuarentena_reserva_el_numero(ruta):
 
 def test_siguiente_numero_de_id_cuarentena_rara(ruta):
     ejemplos = [m.a_diccionario() for m in muestras_de_ejemplo()]
-    cuarentena_rara = [{"estado": "perdida"}, {"id_muestra": "X-12"}, "texto suelto"]
+    rara1 = muestras_de_ejemplo()[0].a_diccionario()
+    rara1["id_muestra"] = "X-12"
+    rara2 = muestras_de_ejemplo()[1].a_diccionario()
+    rara2["id_muestra"] = "M-12"
+    rara3 = muestras_de_ejemplo()[2].a_diccionario()
+    rara3["id_muestra"] = "M-00a8"
+    cuarentena_rara = [rara1, rara2, rara3]
     r = registro_desde(ejemplos + cuarentena_rara, ruta)
     assert len(r.cuarentena) == 3
     assert r.siguiente_numero_de_id() == 5                           # sin id válido, no reservan nada
