@@ -128,8 +128,8 @@ filas permanecen en la base sin que nadie las toque.
 ## Archivo de datos
 `RUTA_DATOS` pasa a ser `muestras.db`. La primera vez, el archivo y las tablas
 se crean (`CREATE TABLE IF NOT EXISTS`). Si el archivo existe pero no es una
-base SQLite válida, se lanza `ErrorIntegridad` y el programa se detiene, igual
-que con un JSON dañado.
+base SQLite válida o el archivo esta vacio, se lanza `ErrorIntegridad` y el 
+programa se detiene, igual que con un JSON dañado.
 
 `muestras.db` se agrega al `.gitignore`: contiene datos del laboratorio, que no
 deben quedar en el repositorio. Los respaldos se hacen copiando el archivo con

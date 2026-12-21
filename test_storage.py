@@ -70,7 +70,7 @@ def test_archivo_id_invalido_cuarentena(ruta):
 
 def test_archivo_danado(ruta):
     with open(ruta, "w", encoding="utf-8") as archivo:
-        archivo.write('[{"id_muestra": "M-0001", ')      # JSON cortado a la mitad
+        archivo.write('[{"id_muestra": "M-0001", ')
     with pytest.raises(ErrorIntegridad):
         cargar_muestras(ruta)
 

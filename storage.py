@@ -101,11 +101,6 @@ def guardar_muestras(lista_muestras, ruta):
     finally:
         conexion.close()
 
-    """
-    lista_diccionarios_muestras = [muestra.a_diccionario() for muestra in lista_muestras]
-    with open(ruta, "w", encoding="utf-8") as archivo:
-        json.dump(lista_diccionarios_muestras + list(lista_cuarentena), archivo, indent=4, ensure_ascii=False)"""
-
 def cargar_muestras(ruta):
     """Carga las muestras desde la base de datos de la ruta indicada.
 

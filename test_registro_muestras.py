@@ -36,11 +36,26 @@ DATOS_VALIDOS = {
     ],
 }
 
-def insertar_filas(registro, ruta):
+def insertar_filas(registros, ruta):
+    """Inserta registros directamente en la base de la ruta indicada, sin validar.
+
+    Simula datos editados a mano o con otra herramienta, saltándose
+    guardar_muestras y las validaciones de las clases. Sirve para preparar
+    casos que deberían ir a cuarentena (por ejemplo, un estado inválido o un
+    id con formato incorrecto).
+
+    registros: lista de diccionarios de muestra, con la forma de a_diccionario()
+    (cada uno con su lista de análisis). Se inserta una fila en muestras por
+    cada registro y una fila en analisis por cada uno de sus análisis.
+
+    La base sí aplica sus propias reglas (NOT NULL, CHECK, PRIMARY KEY y
+    FOREIGN KEY): si un dato las rompe, se lanza sqlite3.IntegrityError y no
+    se guarda nada.
+    """
     conexion = conectar(ruta)
     try:
         cursor = conexion.cursor()
-        for datos in registro:
+        for datos in registros:
             cursor.execute("""
                 INSERT INTO muestras(id_muestra, descripcion, cliente, estado, fecha_ingreso)
                 VALUES (?, ?, ?, ?, ?)""", (datos["id_muestra"], datos["descripcion"], datos["cliente"], datos["estado"], datos["fecha_ingreso"]))

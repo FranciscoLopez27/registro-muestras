@@ -99,7 +99,6 @@ Personal del equipo de microbiología encargado de registrar las muestras que so
 | `crear_datos_ejemplo.py` | Carga las muestras de ejemplo en la base, solo si todavía no tiene muestras. |
 | `migrar_json_a_sqlite.py` | Pasa las muestras de un archivo JSON antiguo a la base SQLite. Se ejecuta una sola vez. |
 | `registro_muestras.py` | Clase `RegistroMuestras`: administra el registro completo de muestras (y la cuarentena) y su archivo: cargar, agregar, buscar, listar fuera de norma y guardar. |
-| `crear_datos_ejemplo.py` | Carga las muestras de ejemplo en el archivo de datos, para pruebas. |
 | `test_storage.py` | Pruebas automáticas del guardado y la carga. |
 | `test_registro_muestras.py` | Pruebas automáticas de `RegistroMuestras`: creación desde archivo, ids, agregar, buscar, fuera de norma e ida y vuelta con el archivo. |
 
