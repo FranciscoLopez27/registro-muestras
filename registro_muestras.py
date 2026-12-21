@@ -51,12 +51,12 @@ class RegistroMuestras:
         return registro
 
     def guardar(self):
-        """Guarda las muestras y la cuarentena en el archivo del registro.
+        """Guarda las muestras del registro en su base de datos.
 
-        Los registros en cuarentena se conservan sin modificar.
-        Reemplaza el contenido anterior del archivo.
+        Inserta las muestras nuevas y actualiza las existentes. Los registros
+        en cuarentena no se tocan: permanecen en la base sin modificar.
         """
-        guardar_muestras(self._muestras, self._ruta, self._cuarentena)
+        guardar_muestras(self._muestras, self._ruta)
 
     def agregar_muestra(self, datos_muestra):
         """Registra una muestra nueva a partir de los datos ingresados por el usuario.
