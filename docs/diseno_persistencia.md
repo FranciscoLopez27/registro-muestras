@@ -1,5 +1,10 @@
 # Diseño de la persistencia
 
+> **Nota:** este diseño, basado en un archivo JSON, fue reemplazado por la
+> persistencia con SQLite. Ver [diseno_sqlite.md](diseno_sqlite.md). Se
+> conserva como registro de las decisiones originales, varias de las cuales
+> siguen vigentes, como la validación de integridad al cargar y la cuarentena.
+
 ## Objetivo
 Que las muestras registradas no se pierdan al cerrar el programa. Las muestras se guardan en un archivo JSON (`muestras.json`) y se cargan al iniciar.
 

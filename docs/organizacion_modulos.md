@@ -24,8 +24,9 @@ considerando también las funciones que llama.
 | `formatters.py` | Mostrar información en pantalla | TEXTOS_EN_BASE_A_RESULTADOS, listar_muestras, mostrar_errores, mostrar_menu, pausar, mostrar_alerta_cuarentena |
 | `controllers.py` | Coordinar cada opción del menú | opcion_agregar_muestra, opcion_listar_muestras, opcion_buscar_muestra, opcion_cambiar_estado, opcion_registrar_resultado, opcion_listar_fuera_de_norma |
 | `sample_data.py` | Muestras de ejemplo para pruebas | muestras_de_ejemplo, muestras_de_ejemplo_ampliadas |
-| `storage.py` | Guardar y cargar los datos en archivo | guardar_muestras, cargar_muestras |
-| `crear_datos_ejemplo.py` | Herramienta de desarrollo: guarda las muestras de ejemplo en el archivo de datos, preguntando antes de reemplazarlo | (script) |
+| `storage.py` | Guardar y cargar los datos en la base SQLite | conectar, guardar_muestras, cargar_muestras, contar_muestras |
+| `crear_datos_ejemplo.py` | Herramienta de desarrollo: guarda las muestras de ejemplo en la base, solo si todavía no tiene muestras | (script) |
+| `migrar_json_a_sqlite.py` | Herramienta de una sola vez: pasa las muestras de un archivo JSON antiguo a la base SQLite | migrar (script) |
 | `registro_muestras.py` | Representar el registro completo de muestras y su archivo | Clase `RegistroMuestras` (muestras, cuarentena y ruta protegidas; `desde_archivo`, `guardar`, `agregar_muestra`, `siguiente_numero_de_id`, `buscar`, `fuera_norma`) |
 | `main.py` | Punto de entrada del programa | main |
 
@@ -52,17 +53,18 @@ Las operaciones sobre la colección completa (agregar con id, buscar, listar fue
 Cada módulo solo puede importar de los módulos que están más abajo en esta lista:
 
 1. `main` importa de `controllers`, `formatters`, `registro_muestras`, `constants` y `exceptions`.
-2. `crear_datos_ejemplo` importa de `sample_data`, `storage`, `inputs` y `constants`.
-3. `controllers` importa de `inputs`, `formatters`, `lab_rules` y `exceptions`.
-4. `inputs` importa de `formatters`, `lab_rules` y `constants`.
-5. `formatters` importa de `constants`.
-6. `registro_muestras` importa de `storage`, `lab_rules` y `models`.
-7. `sample_data` importa de `models`, `constants` y `exceptions`.
-8. `storage` importa de `models` y `exceptions`.
-9. `lab_rules` importa de `constants`.
-10. `models` importa de `constants` y `exceptions`.
-11. `constants` no importa de ningún módulo del proyecto.
-12. `exceptions` no importa de ningún módulo del proyecto.
+2. `crear_datos_ejemplo` importa de `sample_data`, `storage` y `constants`.
+3. `migrar_json_a_sqlite` importa de `storage`, `models` y `exceptions`.
+4. `controllers` importa de `inputs`, `formatters`, `lab_rules` y `exceptions`.
+5. `inputs` importa de `formatters`, `lab_rules` y `constants`.
+6. `formatters` importa de `constants`.
+7. `registro_muestras` importa de `storage`, `lab_rules` y `models`.
+8. `sample_data` importa de `models`, `constants` y `exceptions`.
+9. `storage` importa de `models` y `exceptions`.
+10. `lab_rules` importa de `constants`.
+11. `models` importa de `constants` y `exceptions`.
+12. `constants` no importa de ningún módulo del proyecto.
+13. `exceptions` no importa de ningún módulo del proyecto.
 
 
 `registro_muestras` tiene su propio módulo porque usa `storage`, `lab_rules` y `models` a la vez; si viviera dentro de alguno de ellos, se formaría un ciclo de importaciones. `controllers` e `inputs` usan el registro sin importarlo: lo reciben como parámetro y solo llaman a sus métodos.

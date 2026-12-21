@@ -137,18 +137,44 @@ el programa cerrado.
 
 ## Migración desde JSON
 Los datos existentes de `muestras.json` se migran con un script manual,
-`migrar_json_a_sqlite.py`, que se ejecuta una sola vez:
+`migrar_json_a_sqlite.py`, que se ejecuta una sola vez. Antes de escribir nada
+en la base, revisa que:
 
-- se niega a migrar si la base ya tiene muestras;
-- migra todo en una sola transacción;
-- no migra los registros en cuarentena: los informa en el resumen y quedan en
-  el JSON, para revisarlos todos juntos en un mismo lugar;
-- muestra un resumen al final (muestras migradas y registros no migrados);
-- no modifica `muestras.json`, que queda como respaldo.
+- el archivo JSON exista y se pueda leer;
+- la base no tenga muestras (`contar_muestras`). Si ya tiene, se niega a migrar:
+  el guardado hace un *upsert*, así que una segunda migración reemplazaría en
+  silencio, con los datos antiguos del JSON, el trabajo hecho después de la
+  primera;
+- todos los registros del JSON pasen la validación de integridad
+  (`Muestra.desde_diccionario`).
+
+Si algún registro no es válido, el script muestra cuáles son y se detiene sin
+escribir en la base: deben corregirse en el JSON y volver a ejecutar el script.
+Así la migración es completa o no ocurre. Se descartó migrar solo los registros
+válidos porque los ids de los no migrados quedarían libres en la base nueva:
+`siguiente_numero_de_id` podría asignarlos a muestras nuevas, y al corregir y
+migrar después esos registros habría dos muestras distintas con el mismo id.
+
+Si todo es válido, las muestras se guardan en una sola transacción
+(`guardar_muestras`) y el script muestra cuántas se migraron.
+
+El script nunca modifica `muestras.json`, que queda como respaldo. Antes de
+migrar datos reales, conviene además guardar una copia del JSON fuera del
+proyecto.
 
 Se prefirió un script manual a una migración automática al iniciar el programa:
 es algo que se hace una vez, se ve el resultado en el momento, y el resto del
 programa no necesita seguir sabiendo leer el formato JSON.
+
+## Datos de ejemplo
+Con JSON, `crear_datos_ejemplo.py` reemplazaba el archivo completo, previa
+confirmación. Con SQLite, el guardado nunca borra filas, así que las muestras
+de ejemplo se mezclarían con los datos existentes y podrían repetir sus ids.
+
+Por eso, el script ahora solo carga los ejemplos en una base sin muestras
+(`contar_muestras`). Si la base ya tiene muestras, se niega e indica que, para
+cargar los ejemplos, primero hay que renombrar o mover `muestras.db`. Borrar
+datos queda como una decisión explícita de una persona, nunca de un script.
 
 ## Pruebas
 Las pruebas de `storage` simulan datos dañados insertando filas directamente
@@ -165,3 +191,9 @@ muestra inexistente) se prueban comprobando que la base los rechaza.
 - Usar tablas `STRICT` de SQLite, que sí revisan los tipos de cada columna.
 - Una opción en el programa para revisar y reparar los registros en cuarentena.
 - Respaldos automáticos de la base.
+- Permitir un límite sin definir por el cliente (`None` en Python, `NULL` en la
+  base). Hoy un límite 0 significa tolerancia cero: cualquier resultado mayor
+  queda fuera de especificación. Si alguien ingresa 0 pensando en "sin límite",
+  el dato queda guardado con otro significado. Como paso intermedio, el programa
+  podría pedir confirmación al ingresar un límite 0.
+- Una prueba para `contar_muestras`.

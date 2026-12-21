@@ -36,7 +36,7 @@ Personal del equipo de microbiología encargado de registrar las muestras que so
 - Cálculo automático de fuera de especificación. (Implementado)
 - Despliegue de análisis y resultados de muestra. (Implementado)
 - Listado de muestras fuera de norma. (Implementado)
-- Persistencia de los datos (Implementado)
+- Persistencia de los datos en una base SQLite. (Implementado)
 - Registro de día de inicio de análisis. (Pendiente)
 - Registro del analista encargado del análisis. (Pendiente)
 - Definición de fecha límite para reporte. (Pendiente)
@@ -95,7 +95,9 @@ Personal del equipo de microbiología encargado de registrar las muestras que so
 | `test_registro.py` | Pruebas automáticas de las reglas del laboratorio. |
 | `test_models.py` | Pruebas automáticas de las clases `Analisis` y `Muestra`. |
 | `exceptions.py` | Tipos de error propios del laboratorio, que lanzan las clases cuando se intenta romper una regla. |
-| `storage.py` | Guarda y carga las muestras en un archivo JSON, con validación de integridad y cuarentena para los registros dañados. |
+| `storage.py` | Guarda y carga las muestras en una base SQLite, con validación de integridad al cargar y cuarentena para los registros dañados. |
+| `crear_datos_ejemplo.py` | Carga las muestras de ejemplo en la base, solo si todavía no tiene muestras. |
+| `migrar_json_a_sqlite.py` | Pasa las muestras de un archivo JSON antiguo a la base SQLite. Se ejecuta una sola vez. |
 | `registro_muestras.py` | Clase `RegistroMuestras`: administra el registro completo de muestras (y la cuarentena) y su archivo: cargar, agregar, buscar, listar fuera de norma y guardar. |
 | `crear_datos_ejemplo.py` | Carga las muestras de ejemplo en el archivo de datos, para pruebas. |
 | `test_storage.py` | Pruebas automáticas del guardado y la carga. |
@@ -112,8 +114,20 @@ Ejecutar el programa:
 
     py main.py
 
-Los datos se guardan en `muestras.json` y se cargan al abrir el programa.
-Para cargar las muestras de ejemplo (reemplaza los datos actuales, previa confirmación):
+Los datos se guardan en la base `muestras.db`, que se crea automáticamente la
+primera vez y se carga al abrir el programa. Para respaldarla, basta con copiar
+el archivo con el programa cerrado.
+
+Si tienes datos de una versión anterior en `muestras.json`, pásalos a la base
+una sola vez con:
+
+    py migrar_json_a_sqlite.py
+
+El script no modifica el JSON, se niega a migrar si la base ya tiene muestras y
+se detiene si algún registro no es válido, indicando cuál corregir.
+
+Para cargar las muestras de ejemplo (solo funciona si la base todavía no tiene
+muestras):
 
     py crear_datos_ejemplo.py
 
@@ -134,3 +148,5 @@ Ejecutar un solo archivo, mostrando el nombre de cada prueba:
 - [Diseño de los catálogos de clientes y análisis](docs/diseno_catalogos.md)
 - [Diseño de la gestión de muestras](docs/diseno_gestion_muestras.md)
 - [Pseudocódigo de las funcionalidades](docs/pseudocodigo.md)
+- [Diseño de la persistencia con SQLite](docs/diseno_sqlite.md)
+- [Diseño de la persistencia con JSON (reemplazado)](docs/diseno_persistencia.md)
