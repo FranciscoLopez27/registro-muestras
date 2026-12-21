@@ -160,3 +160,25 @@ def cargar_muestras(ruta):
         except (ErrorIntegridad, KeyError, TypeError):
             cuarentena.append(registro)
     return muestras, cuarentena
+
+def contar_muestras(ruta):
+    """Devuelve la cantidad de muestras guardadas en la base de la ruta indicada.
+
+    Cuenta todas las filas de la tabla muestras, incluidas las que al cargarse
+    irían a cuarentena. Si la base no existe, se crea vacía y devuelve 0.
+
+    Sirve para que los scripts de migración y de datos de ejemplo se nieguen a
+    escribir en una base que ya tiene muestras.
+
+    Lanza ErrorIntegridad si el archivo está vacío o no es una base de datos
+    válida (ver conectar).
+    """
+    conexion = conectar(ruta)
+    try:
+        cursor = conexion.cursor()
+        cursor.execute("""SELECT COUNT(*) FROM muestras""")
+        fila = cursor.fetchone()
+        cantidad = fila[0]
+        return cantidad
+    finally:
+        conexion.close()

@@ -1,6 +1,6 @@
 import os
 import json
-from storage import conectar, guardar_muestras
+from storage import guardar_muestras, contar_muestras
 from models import Muestra
 from exceptions import ErrorIntegridad
 
@@ -35,12 +35,7 @@ def migrar(ruta_json, ruta_db):
     except json.JSONDecodeError as error:
         print(f"Error al momento de leer la ruta con el archivo JSON: {error}")
         return
-    conexion = conectar(ruta_db)
-    cursor = conexion.cursor()
-    cursor.execute("""SELECT COUNT(*) FROM muestras""")
-    fila = cursor.fetchone()
-    cantidad = fila[0]
-    conexion.close()
+    cantidad = contar_muestras(ruta_db)
     if cantidad > 0:
         print("La base no puede migrarse ya que tiene muestras registradas")
         return
